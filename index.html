@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>จองที่พัก - ระบบออนไลน์</title>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;600&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- CSS ตกแต่งหลัก --- */
+        body {
+            font-family: 'Prompt', sans-serif;
+            background: linear-gradient(135deg, #05ccfd 0%, #dfd336 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .container {
+            background-color: #fff;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+            width: 100%;
+            max-width: 500px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .container::before {
+            content: "";
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 8px;
+            background: linear-gradient(to right, #667eea, #764ba2);
+        }
+
+        h2 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        /* --- ส่วนตกแต่งรูปห้องพัก (เพิ่มใหม่) --- */
+        .room-gallery {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+
+        .room-card {
+            flex: 1;
+            text-align: center;
+            border: 1px solid #eee;
+            border-radius: 8px;
+            overflow: hidden;
+            background-color: #fafafa;
+            transition: transform 0.2s;
+        }
+        
+        .room-card:hover { transform: translateY(-3px); border-color: #667eea; }
+
+        .room-card img {
+            width: 100%;
+            height: 80px; /* ความสูงของรูป */
+            object-fit: cover;
+        }
+
+        .room-card p {
+            font-size: 12px;
+            margin: 5px 0;
+            color: #555;
+            font-weight: 600;
+        }
+
+        /* --- ส่วนฟอร์ม --- */
+        .form-group { margin-bottom: 15px; }
+        
+        label {
+            display: block; margin-bottom: 5px;
+            color: #555; font-weight: 500; font-size: 14px;
+        }
+
+        input, select {
+            width: 100%; padding: 10px;
+            border: 2px solid #e0e0e0; border-radius: 8px;
+            font-size: 16px; font-family: 'Prompt', sans-serif;
+            box-sizing: border-box;
+        }
+
+        input:focus, select:focus {
+            border-color: #667eea; outline: none; background-color: #f9faff;
+        }
+
+        .btn-submit {
+            width: 100%; padding: 12px;
+            background: linear-gradient(to right, #667eea, #764ba2);
+            color: white; border: none; border-radius: 10px;
+            font-size: 18px; font-weight: 600; cursor: pointer;
+            margin-top: 10px; transition: 0.2s;
+        }
+        
+        .btn-submit:hover { opacity: 0.9; transform: translateY(-1px); }
+        .btn-submit:disabled { background: #ccc; cursor: not-allowed; }
+        .loading-text { text-align: center; color: #667eea; margin-top: 10px; display: none; font-size: 14px; }
+        .date-row { display: flex; gap: 10px; }
+        .date-row .form-group { flex: 1; }
+
+        @media (max-width: 480px) {
+            .date-row { flex-direction: column; gap: 0; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>🏨 จองห้องพักออนไลน์</h2>
+    
+    <div class="room-gallery">
+        <div class="room-card">
+            <img src="https://images.unsplash.com/photo-1611892440504-42a792e24d32?w=400&q=80" alt="Standard">
+            <p>Standard</p>
+        </div>
+        <div class="room-card">
+            <img src="https://images.unsplash.com/photo-1590490360182-c33d57733427?w=400&q=80" alt="Deluxe">
+            <p>Deluxe</p>
+        </div>
+        <div class="room-card">
+            <img src="https://images.unsplash.com/photo-1578683010236-d716f9a3f461?w=400&q=80" alt="Suite">
+            <p>Suite</p>
+        </div>
+    </div>
+
+    <form name="submit-to-google-sheet" id="bookingForm">
+        <div class="form-group">
+            <label>ชื่อ - นามสกุล</label>
+            <input type="text" name="fullname" placeholder="ชื่อจริงของคุณ" required>
+        </div>
+        <div class="form-group">
+            <label>เบอร์โทรศัพท์</label>
+            <input type="tel" name="phone" placeholder="08x-xxx-xxxx" required>
+        </div>
+        <div class="form-group">
+            <label>อีเมล</label>
+            <input type="email" name="email" placeholder="email@example.com" required>
+        </div>
+
+        <div class="date-row">
+            <div class="form-group">
+                <label>เช็คอิน</label>
+                <input type="date" name="checkin" id="checkin" required>
+            </div>
+            <div class="form-group">
+                <label>เช็คเอาท์</label>
+                <input type="date" name="checkout" id="checkout" required>
+            </div>
+        </div>
+
+        <div class="date-row">
+            <div class="form-group">
+                <label>จำนวนคน</label>
+                <input type="number" name="guests" min="1" value="2" required>
+            </div>
+            <div class="form-group">
+                <label>ประเภทห้อง</label>
+                <select name="roomtype">
+                    <option value="Standard">Standard (มาตรฐาน)</option>
+                    <option value="Deluxe">Deluxe (พิเศษ)</option>
+                    <option value="Suite">Suite (ห้องชุด)</option>
+                </select>
+            </div>
+        </div>
+
+        <button type="submit" class="btn-submit">ยืนยันการจอง</button>
+        <div class="loading-text" id="loading">⏳ กำลังบันทึกข้อมูล...</div>
+    </form>
+</div>
+
+<script>
+    // -------------------------------------------------------------
+    // 🔴 แก้ไขจุดที่ 1: วาง URL ของ Google Apps Script ของคุณที่นี่
+    // -------------------------------------------------------------
+    const scriptURL = 'https://script.google.com/macros/s/AKfycbxZrBCXqQArkwKt9JRZkRGhT6167bU_YLxnaDJOVHzxA6rA7aSbT1azuz6PaVL88HsW/exec'; 
+
+    const form = document.forms['submit-to-google-sheet'];
+    const btn = document.querySelector('.btn-submit');
+    const loading = document.getElementById('loading');
+
+    // ตั้งค่าวันปัจจุบัน
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('checkin').setAttribute('min', today);
+    document.getElementById('checkout').setAttribute('min', today);
+
+    form.addEventListener('submit', e => {
+        e.preventDefault();
+        
+        // เช็ควันที่
+        if(document.getElementById('checkin').value >= document.getElementById('checkout').value){
+            alert("❌ วันเช็คเอาท์ต้องหลังจากวันเช็คอิน"); return;
+        }
+
+        btn.disabled = true; btn.innerText = "กำลังส่ง..."; loading.style.display = "block";
+
+        fetch(scriptURL, { method: 'POST', body: new FormData(form)})
+            .then(response => {
+                alert("✅ จองสำเร็จ! ข้อมูลถูกบันทึกแล้ว");
+                form.reset();
+                btn.disabled = false; btn.innerText = "ยืนยันการจอง"; loading.style.display = "none";
+            })
+            .catch(error => {
+                alert("❌ เกิดข้อผิดพลาด กรุณาลองใหม่");
+                btn.disabled = false; btn.innerText = "ยืนยันการจอง"; loading.style.display = "none";
+            });
+    });
+</script>
+
+</body>
+</html>
